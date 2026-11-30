@@ -10,6 +10,7 @@ A browser-based 3D asset builder for game-like maps of Cambodia: paddy rice at e
 
 - **Rice:** germination → stubble stages (matching `RICE_SPEC` in [cambodia-3d](https://github.com/khgeo/cambodia-3d)), single plant, hill or field views, grain shapes and awns.
 - **Trees:** EZ-Tree-style growth with photo bark and leaf cards. Cashew has age, trunk form, red new-leaf flush, textured apples and nuts, and 1 / 3×3 / 5×5 orchard views.
+- **Crops:** cassava (one to three stems, red or green petioles, palmate leaves; growth from young to tall) and bok choy, as one plant or a 3 × 3 row patch with soil.
 - **Your own textures:** upload or paste (Ctrl/⌘+V) leaf, bark and fruit photos.
 - **Live preview** while you adjust settings; press **Generate** to save the model to Assets.
 - **Import:** GLB, OBJ, STL, mesh PLY, and Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) via [Spark](https://github.com/sparkjsdev/spark). You can also drag files onto the viewer.
