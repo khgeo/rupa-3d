@@ -944,16 +944,33 @@ const SPACES=[
  {id:'trellis-community/TRELLIS',name:'TRELLIS',run:async(app,img,seed,faces)=>
   callNamed(app,'/generate_and_extract_glb',{image:img,multiimages:[],is_multiimage:false,seed,mesh_simplify:faces?0.95:0.9,texture_size:1024},tr('aiGen')+'…')}];
 async function viaTrellis(blob,faces){const tok=$('#hfTok').value.trim();busyMsg(tr('aiLoad')+'…');
- let G;try{G=await importAny(['https://cdn.jsdelivr.net/npm/@gradio/client@1/dist/index.min.js','https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js','https://cdn.jsdelivr.net/npm/@gradio/client/+esm'])}catch(e){throw new Error(tr('aiLib')+' ('+(e.message||e)+')')}
- const {Client,handle_file}=G,errs=[];
- for(const S of SPACES){try{busyMsg(tr('aiLoad')+' · '+S.name+'…');const app=await Client.connect(S.id,tok?{hf_token:tok}:{});
+ let G;try{G=await importAny(['https://cdn.jsdelivr.net/npm/@gradio/client@1/dist/index.min.js','https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js','https://cdn.jsdelivr.net/npm/@gradio/client/+esm'])}catch(e){G=null}
+ const errs=G?[]:[tr('aiLib')],{Client,handle_file}=G||{};
+ for(const S of G?SPACES:[]){try{busyMsg(tr('aiLoad')+' · '+S.name+'…');const app=await Client.connect(S.id,tok?{hf_token:tok}:{});
    try{await app.predict('/start_session',[])}catch(e){}
    let img=handle_file(blob);if(await hasEp(app,'/preprocess_image')){const pre=await callNamed(app,'/preprocess_image',{image:img},tr('aiUp')+'…');if(pre&&pre[0])img=pre[0]}
    const out=await S.run(app,img,Math.floor(Math.random()*2147483646),faces),url=findGlb(out);if(!url)throw new Error('no GLB in the result');
    busyMsg(tr('aiDl')+'…');const r=await fetch(url,tok?{headers:{Authorization:'Bearer '+tok}}:{});if(!r.ok)throw new Error('download '+r.status);aiUsed=S.name;return r.arrayBuffer()}
   catch(e){console.warn(S.id,e);errs.push(S.name+': '+((e&&e.message)||String(e)).slice(0,140))}}
- throw new Error(tr('aiFail')+' — '+errs.join(' · '))}
+ // plan B without the Gradio connector: the Space's plain HTTP API (single-step TRELLIS endpoint)
+ try{busyMsg(tr('aiLoad')+' · TRELLIS (HTTP)…');const buf=await viaRest('trellis-community/TRELLIS','generate_and_extract_glb',blob,{multiimages:[],is_multiimage:false,seed:Math.floor(Math.random()*2147483646),mesh_simplify:faces?0.95:0.9,texture_size:1024},tok);aiUsed='TRELLIS';return buf}
+ catch(e){console.warn('rest',e);errs.push('HTTP: '+((e&&e.message)||String(e)).slice(0,140))}
+ throw new Error(tr('aiFail')+' — '+errs.join(' · ')+' · '+await netProbe('trellis-community/TRELLIS'))}
 let aiUsed='';
+const spaceRoot=id=>'https://'+id.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.hf.space';
+async function netProbe(id){const t=async u=>{try{const r=await fetch(u,{method:'GET'});return r.status}catch(e){return 'blocked'}};
+ return 'huggingface.co: '+await t('https://huggingface.co/api/spaces/'+id)+', Space: '+await t(spaceRoot(id)+'/gradio_api/info')}
+async function viaRest(id,ep,blob,args,tok){const root=spaceRoot(id),H=tok?{Authorization:'Bearer '+tok}:{};
+ let pre='/gradio_api',info=null;for(const p of['/gradio_api','']){try{const r=await fetch(root+p+'/info',{headers:H});if(r.ok){info=await r.json();pre=p;break}}catch(e){}}
+ if(!info)throw new Error('Space info not reachable');const E=info.named_endpoints&&info.named_endpoints['/'+ep];if(!E)throw new Error('no /'+ep);
+ busyMsg(tr('aiUp')+'…');const fd=new FormData();fd.append('files',blob,'photo.png');const up=await fetch(root+pre+'/upload',{method:'POST',headers:H,body:fd});if(!up.ok)throw new Error('upload '+up.status);
+ const path=(await up.json())[0],file={path,orig_name:'photo.png',meta:{_type:'gradio.FileData'}};
+ const data=E.parameters.map(p=>/image/i.test(p.parameter_name)&&!/multi/i.test(p.parameter_name)?file:p.parameter_name in args?args[p.parameter_name]:(p.parameter_has_default?p.parameter_default:null));
+ const c=await fetch(root+pre+'/call/'+ep,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({data})});if(!c.ok)throw new Error('call '+c.status);const {event_id}=await c.json();
+ busyMsg(tr('aiGen')+'…');const r=await fetch(root+pre+'/call/'+ep+'/'+event_id,{headers:H}),txt=await r.text();
+ const blocks=txt.split(/\n\n+/);let out=null,err=null;for(const b of blocks){const ev=(b.match(/^event:\s*(\S+)/m)||[])[1],d=(b.match(/^data:\s*([\s\S]*)$/m)||[])[1];if(ev==='complete'&&d)out=JSON.parse(d);if(ev==='error')err=d||'error'}
+ if(!out)throw new Error(err&&err!=='null'?(/quota|GPU/i.test(err)?tr('aiQuota'):err.slice(0,160)):'no result');
+ const url=findGlb(out);if(!url)throw new Error('no GLB in the result');busyMsg(tr('aiDl')+'…');const g=await fetch(url.startsWith('http')?url:root+pre+'/file='+url,{headers:H});if(!g.ok)throw new Error('download '+g.status);return g.arrayBuffer()}
 async function viaTripo(blob,faces){const key=$('#tripoKey').value.trim();if(!key)throw new Error(tr('aiNoKey'));const px=$('#tripoProxy').value.trim().replace(/\/+$/,''),base=(px||'https://openapi.tripo3d.com')+'/v3',H={Authorization:'Bearer '+key};
  const J=async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||j.code!==0)throw new Error(tr('aiFail')+': '+(j.message||j.msg||r.status));return j.data};
  busyMsg(tr('aiUp')+'…');const fd=new FormData();fd.append('file',blob,'photo.png');const up=await J(await fetch(base+'/files',{method:'POST',headers:H,body:fd}));
