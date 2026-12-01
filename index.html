@@ -755,7 +755,7 @@ function plantFromPhoto(img,o){const M=maskFrom(img,Math.max(120,Math.min(420,o.
  const D=distField(m,W,H);
  let maxD=0,area=0;for(let i=0;i<n;i++){if(m[i]){area++;if(D[i]>maxD)maxD=D[i]}}if(area<50)throw new Error(tr('noLeaves'));
  // 1. leaf cores: thick parts of the mask (stems and petioles are thin), split into connected pieces
- const t=Math.max(1.6,maxD*.22),lab=new Int32Array(n).fill(0),leaves=[];let nl=0;
+ const t=Math.max(2.2,maxD*.12),lab=new Int32Array(n).fill(0),leaves=[];let nl=0;
  for(let i=0;i<n;i++){if(lab[i]||D[i]<=t)continue;nl++;const st=[i];lab[i]=nl;let cnt=0;while(st.length){const q=st.pop();cnt++;const x=q%W,y=(q/W)|0;for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(!lab[j]&&D[j]>t){lab[j]=nl;st.push(j)}}}leaves.push({id:nl,core:cnt})}
  const keep=new Set(leaves.filter(L=>L.core>area*.006).map(L=>L.id));for(let i=0;i<n;i++)if(lab[i]&&!keep.has(lab[i]))lab[i]=0;
  if(!keep.size)throw new Error(tr('noLeaves'));
@@ -774,7 +774,8 @@ function plantFromPhoto(img,o){const M=maskFrom(img,Math.max(120,Math.min(420,o.
   ax/=a;ay/=a;let bx,by;if(tc>2){bx=tx/tc;by=ty/tc}else{let best=1e9;for(let i=0;i<n;i++)if(lab[i]===id){const x=i%W,y=(i/W)|0,d=(x-baseX)**2+(y-baseY)**2*1.5;if(d<best){best=d;bx=x;by=y}}}
   let fx=bx,fy=by,fd=0;for(let i=0;i<n;i++)if(lab[i]===id){const x=i%W,y=(i/W)|0,d=(x-bx)**2+(y-by)**2;if(d>fd){fd=d;fx=x;fy=y}}
   const len=Math.sqrt(fd)||1,ux=(fx-bx)/len,uy=(fy-by)/len;let wmax=1,amin=0,amax=len;for(let i=0;i<n;i++)if(lab[i]===id){const x=i%W-bx,y=((i/W)|0)-by,al=x*ux+y*uy,ac=-x*uy+y*ux;wmax=Math.max(wmax,Math.abs(ac));amin=Math.min(amin,al);amax=Math.max(amax,al)}
-  return{id,a,bx,by,ux,uy,len,wmax,amin,amax}}).filter(L=>L.len>3).sort((p,q)=>q.by-p.by);
+  let ah=by,ahx=bx,best=1e9;for(let i=0;i<n;i++)if(m[i]&&!lab[i]){const x=i%W,y=(i/W)|0,d=(x-bx)**2+(y-by)**2;if(d<best){best=d;ah=y;ahx=x}}if(best>(H*.25)**2){ah=Math.max(by,baseY-2);ahx=baseX}
+  return{id,a,bx,by,ux,uy,len,wmax,amin,amax,ah,ahx}}).filter(L=>L.len>3).sort((p,q)=>q.by-p.by);
  if(!L2.length)throw new Error(tr('noLeaves'));
  // 4. leaf atlas: each leaf cut out and turned upright (base at the bottom of its cell)
  const cells=L2.map(L=>{const mg=3*K,cw=Math.ceil((2*L.wmax+2)*K+2*mg),ch=Math.ceil((L.amax-L.amin+2)*K+2*mg);return{cw,ch,mg}});
@@ -787,14 +788,15 @@ function plantFromPhoto(img,o){const M=maskFrom(img,Math.max(120,Math.min(420,o.
   tx.setTransform(px_,-ux,py_,-uy,e,f);tx.drawImage(hc,0,0);tx.globalCompositeOperation='destination-in';tx.imageSmoothingEnabled=true;tx.drawImage(mc,0,0,HW,HH);
   ax.drawImage(tc,c.x,c.y);c.baseV=(c.ch-c.mg+L.amin*K)/c.ch});
  // 5. 3D: stem from the base up, leaves turned around it (front/back alternate) keeping their angle and length from the photo
- const mb=new MB(),U=1/H,toW=(x,y)=>[(x-W/2)*U,(H-y)*U],UP=new V(0,1,0);const top=L2.reduce((a,L)=>Math.min(a,L.by),baseY);
+ const mb=new MB(),U=1/H,toW=(x,y)=>[(x-W/2)*U,(H-y)*U],UP=new V(0,1,0);const top=L2.reduce((a,L)=>Math.min(a,L.ah),baseY-4);
  const [bX,bY]=toW(baseX,baseY+1),[tX,tY]=toW(sc?sx/sc:baseX,top),stemR=Math.max(.004,Math.min(.02,(maxD*.25)*U));
  const stem=[];for(let k=0;k<=8;k++){const s=k/8;stem.push(new V(bX+(tX-bX)*s+Math.sin(s*3+R())*.004,bY+(tY-bY)*s,0))}
  sweep(mb,stem,stem.map((_,i)=>stemR*(1-.5*i/8)),o.hd?7:5,stem.map(()=>stemCol),0,true);
  const stemAt=yv=>{let best=stem[0];for(const p of stem)if(Math.abs(p.y-yv)<Math.abs(best.y-yv))best=p;return best};
  L2.forEach((L,k)=>{const c=cells[k],[wx,wy]=toW(L.bx,L.by),dx=L.ux,dy=-L.uy,side0=dx>=0?0:Math.PI,el=Math.atan2(dy,Math.abs(dx)),
-  th=side0+(k%2?1:-1)*(.35+R()*.75),sp=stemAt(wy),off=Math.abs(wx-sp.x),base=new V(sp.x+off*Math.cos(th),wy,off*Math.sin(th)),
+  th=side0+(k%2?1:-1)*(.35+R()*.75),ahW=toW(L.ahx,L.ah)[1],sp=stemAt(ahW),off=Math.abs(wx-sp.x),base=new V(sp.x+off*Math.cos(th),wy,off*Math.sin(th)),
   dir=new V(Math.cos(el)*Math.cos(th),Math.sin(el),Math.cos(el)*Math.sin(th)).normalize();
+  {const a0=sp.clone(),gap=a0.distanceTo(base);if(gap>stemR*1.5){const mid=a0.clone().lerp(base,.5).add(new V(0,gap*.12,0)),pts=[a0,a0.clone().lerp(mid,.5),mid,mid.clone().lerp(base,.5),base.clone()];sweep(mb,pts,pts.map((_,i)=>stemR*(.7-.35*i/4)),o.hd?5:4,pts.map(()=>stemCol),0,false)}}
   let sd=new V().crossVectors(dir,UP);if(sd.lengthSq()<1e-6)sd.set(Math.cos(th+1.57),0,Math.sin(th+1.57));sd.normalize().applyAxisAngle(dir,(R()-.5)*.5);
   const lenW=(c.ch-2*c.mg)/K*U,halfW=c.cw/2/K*U,b0=-(c.baseV>1?0:(1-c.baseV))*c.ch/K*U,droop=(el>-.2?.35+R()*.35:.15),cup=.18+R()*.12,NS=o.hd?7:4,NA=o.hd?4:2;
   const s0=mb.n();for(let a=0;a<=NS;a++){const tt=a/NS,ang=droop*Math.pow(tt,1.5),d2=dir.clone().applyAxisAngle(sd,-ang),along=b0+(c.ch/K*U)*tt;
