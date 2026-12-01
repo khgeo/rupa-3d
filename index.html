@@ -642,6 +642,8 @@ function cashewParams(o,R){const B=TREES.cashew,S=JSON.parse(JSON.stringify(B)),
 const H=1+5.2*(1-Math.exp(-age/5.5));S.k=H/4.6;S.R0=(.012+.16*Math.pow(Math.min(age,18)/10,1.25))/S.k;S.leafStart=young?.2:.35;if(young){S.leafDens=.45+.1*age;S.leafScale=.75+.05*age}S.flushP=young?.5:.22;S.fp=age<3?0:B.fp*Math.min(1,(age-2)/4);S.flowers=age<3?0:B.flowers;
 if(age<2.5)S.levels=2;if(young){S.ang=[.55,.65,.7];S.force=[.02,.03,.005,0];S.lenR=[2.8,.6,.5];S.flare=.12;S.butt=0;S.gn=[.03,.08,.12,.15];S.kids=[4,4,3]}
 if(age>12){S.gn=S.gn.map(g=>g*1.35);S.butt=.2;S.flare=.5}
+// grown cashews carry their leaves in tufts at the branch ends: the inside of the crown is open, limbs show
+if(!young){S.leafStart=age>12?.7:.6;S.leafAlso=age<8;S.leafDens=age>12?1.05:.95}
 if(form==='fork'){S.L0=young?.35:.55;S.kids[0]=2+(R()<.5?1:0);S.start[0]=.85;S.ang[0]=.5;S.lenR[0]=young?3.6:4.8;S.radR[0]=.78}
 else if(form==='multi'){S.L0=.12;S.kids[0]=3+Math.floor(R()*3);S.start[0]=.15;S.ang[0]=young?.32:.45;S.lenR[0]=young?16:24;S.radR[0]=.6;S.flare=0;S.butt=0;S.R0*=1.25}
 else if(form==='lean'){S.tilt=.16+R()*.12;S.force[0]=.004;S.lenR[0]*=.8}
