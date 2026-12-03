@@ -6,6 +6,19 @@ A browser-based 3D asset builder for game-like maps of Cambodia: paddy rice at e
 
 *Rupa* comes from Khmer រូប (rup), meaning "form, figure, image".
 
+![Rupa 3D Studio: a 4-year cashew tree with 250 fruits and red young leaves](docs/screenshots/cashew-tree.jpg)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/cashew-closeup.jpg" alt="Close-up inside the cashew crown: photo leaves, red young leaves, cashew apples with nuts, photo bark"></td>
+<td width="50%"><img src="docs/screenshots/rice-hill.jpg" alt="One rice hill at milk stage with green grains, long jasmine grain shape"></td>
+</tr>
+<tr>
+<td align="center"><sub>Inside the cashew crown: photo leaves, young leaves, apples with nuts, photo bark</sub></td>
+<td align="center"><sub>One rice hill at the milk stage (green grains)</sub></td>
+</tr>
+</table>
+
 ## Features
 
 - **Rice:** germination → stubble stages (matching `RICE_SPEC` in [cambodia-3d](https://github.com/khgeo/cambodia-3d)), single plant, hill or field views, grain shapes and awns.
