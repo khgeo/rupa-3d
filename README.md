@@ -19,6 +19,17 @@ A browser-based 3D asset builder for game-like maps of Cambodia: paddy rice at e
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/mango-tree.jpg" alt="Rupa 3D Studio: a 10-year mango tree with 110 fruits and mixed young leaves"></td>
+<td width="50%"><img src="docs/screenshots/in-khgis.jpg" alt="Mango and cashew trees from Rupa 3D standing on Google Satellite imagery in KHGIS"></td>
+</tr>
+<tr>
+<td align="center"><sub>A 10-year mango tree with 110 fruits</sub></td>
+<td align="center"><sub>Sent to KHGIS: mango and cashew trees on satellite imagery, seen from the side</sub></td>
+</tr>
+</table>
+
 ## Features
 
 - **Rice:** germination → stubble stages (matching `RICE_SPEC` in [cambodia-3d](https://github.com/khgeo/cambodia-3d)), single plant, hill or field views, grain shapes and awns.
