@@ -1,6 +1,6 @@
 # Rupa 3D Studio
 
-A browser-based 3D asset builder for game-like maps of Cambodia: paddy rice at every growth stage, cashew and mango trees from young to old with orchard layouts, other trees, rocks and pottery. It also turns images into 3D and imports GLB, OBJ, STL and Gaussian splats.
+A browser-based 3D asset builder for game-like maps of Cambodia: paddy rice at every growth stage, cashew, mango and tamarind trees from young to old with orchard layouts, other trees, rocks and pottery. It also turns images into 3D and imports GLB, OBJ, STL and Gaussian splats.
 
 **Open it:** https://khgeo.github.io/rupa-3d/
 
@@ -9,7 +9,7 @@ A browser-based 3D asset builder for game-like maps of Cambodia: paddy rice at e
 ## Features
 
 - **Rice:** germination → stubble stages (matching `RICE_SPEC` in [cambodia-3d](https://github.com/khgeo/cambodia-3d)), single plant, hill or field views, grain shapes and awns.
-- **Trees:** EZ-Tree-style growth with photo bark and leaf cards. Cashew has age, trunk form, red new-leaf flush, textured apples and nuts, and 1 / 3×3 / 5×5 orchard views. Mango has age and trunk form too, with photo leaves crowded in whorls at the shoot ends, drooping red or tan young leaves, photo bark and bunches of mangoes hanging on long stalks.
+- **Trees:** EZ-Tree-style growth with photo bark and leaf cards. Cashew has age, trunk form, red new-leaf flush, textured apples and nuts, and 1 / 3×3 / 5×5 orchard views. Mango has age and trunk form too, with photo leaves crowded in whorls at the shoot ends, drooping red or tan young leaves, photo bark and bunches of mangoes hanging on long stalks. Tamarind has a broad dense crown of photo leaves (feathery pinnate), grey blocky bark and bunches of brown beaded pods with a photo skin.
 - **Plant from one photo** (Image → Shape: Plant): the photo is cut into its leaves (thin stems separate them), each leaf is turned upright as its own texture and rebuilt as a curved 3D blade on a stem, with leaves alternating front and back so the plant has depth while still matching the photo from the front.
 - **Send to Cambodia 3D and KHGIS** (Export menu): saves the current model (reduced to 50k faces if larger) into this browser's storage shared with [Cambodia 3D](https://khgeo.github.io/cambodia-3d/), where Digitize → Model places it on the map, and with the [KHGIS web app](https://khgeo.github.io/KHGIS/), where the 3D Models pane lists it: click Place It, then click the map. The KHGIS desktop app imports Rupa's Export → GLB file in the same pane. Works on khgeo.github.io, not inside Claude.
 - **Reduce faces** (Property): shrink any model or import to 5k / 20k / 50k / 100k faces for game maps (meshoptimizer; UV seams kept).
@@ -31,3 +31,4 @@ It is a single `index.html` file. It needs the internet to load three.js r180 (a
 - Bark and twig textures from an [EZ-Tree](https://github.com/dgreenheck/ez-tree) export, MIT
 - Cashew leaf, new-leaf and fruit photos supplied by the author
 - Mango leaf, leaf whorl and bark photos supplied by the author
+- Tamarind leaf and pod photos supplied by the author
